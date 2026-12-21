@@ -74,9 +74,9 @@
 
 ### 7. Claudeのチャットから使えるようにする
 
-1. `docs/claude-operations.md` の先頭の「スプレッドシートのURL:(ここに貼る)」に、手順1のURLを貼ります。
-2. Claudeの設定で、Googleスプレッドシート(Google Drive)の連携をオンにします。
-3. `docs/claude-operations.md` をClaudeのスキルとして登録します(ファイル名を `SKILL.md` にして `shokuzai-stock` フォルダに入れ、zipにしてアップロード)。プロジェクトを使う場合は、プロジェクトの指示に中身を貼り付けても動きます。
+1. Claudeの設定で、Googleスプレッドシート(Google Drive)の連携をオンにします。
+2. Claudeでプロジェクトを作り、「指示」の欄に [docs/claude-operations.md](docs/claude-operations.md) の中身(GitHubの「Raw」で表示した全文)をそのまま貼り付けます。スプレッドシートの名前が「食材ストック」なら、URLは書かなくても、Claudeがドライブから探します。名前を変えた場合は、貼り付けた文の「(ここに貼る)」をURLに置き換えます(このリポジトリは公開なので、GitHub上のファイルにはURLを書かないでください)。
+3. スキルとして登録したい場合は、同じ中身を `SKILL.md` という名前で `shokuzai-stock` フォルダに入れ、zipにしてClaudeの設定のスキルからアップロードします。
 4. Claudeのチャットで「今週の献立考えて」と頼み、スプレッドシートに書き込まれ、アプリの「献立」に表示されるかを確かめます。
 
 ## 使い方の流れ
