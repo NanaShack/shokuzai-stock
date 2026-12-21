@@ -1,0 +1,9 @@
+{
+  "name": "shokuzai-stock",
+  "private": true,
+  "type": "module",
+  "description": "食材ストック(テスト実行用。アプリ本体はビルド不要)",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
