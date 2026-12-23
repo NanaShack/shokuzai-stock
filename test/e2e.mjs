@@ -207,12 +207,18 @@ await check('買い物リスト:チェック→在庫に登録→詳細を入れ
   await page.waitForSelector('#reg');
   assert.equal(await page.inputValue('#r-name'), 'ヨーグルト');
   assert.equal(await page.locator('[data-act="unit"].on').innerText(), '個数');
-  await page.click('[data-act="preset"][data-v="p7"]');
+  assert.equal(await page.locator('#r-date').isVisible(), false);
+  await page.click('[data-act="preset"][data-v="pick"]');
+  assert.equal(await page.locator('#r-date').isVisible(), true);
+  await page.fill('#r-date', L.addDays(T, 9));
+  assert.match(await text('#r-exp-hint'), new RegExp(L.md(L.addDays(T, 9)) + '\\(印字\\)'));
   await page.click('[data-act="save"]');
   await page.waitForSelector('.done-mark');
   const done = gas.get({ token: 'secret' }).data['在庫'].find((r) => r['名前'] === 'ヨーグルト');
   assert.equal(done['状態'], '在庫');
   assert.equal(done['登録した日'], T);
+  assert.equal(done['期限'], L.addDays(T, 9));
+  assert.equal(done['期限の種類'], '印字');
 });
 
 await check('手で追加・スワイプで削除', async () => {

@@ -338,7 +338,7 @@ function viewRegister(params) {
     </div>
     <div class="field"><div class="label">期限</div>
       <div class="seg" id="r-presets">${presets.map(([id, label]) => `<button type="button" class="btn small" data-act="preset" data-v="${id}">${label}</button>`).join('')}</div>
-      <input type="date" class="date-native" id="r-date" aria-label="期限の日付">
+      <div id="r-date-row" class="date-row" hidden><label for="r-date" class="small muted">期限の日付(押すとカレンダーが開きます)</label><input type="date" class="input" id="r-date" value="${esc(f.expiryMode === 'date' ? f.期限 : '')}"></div>
       <div class="hint" id="r-exp-hint"></div>
     </div>
     <div class="field"><div class="label">置き場所</div>
@@ -361,10 +361,12 @@ function afterRegisterRender() {
   name.addEventListener('input', () => { state.form.名前 = name.value; refreshForm(); });
   document.getElementById('r-bought').addEventListener('input', (e) => { state.form.買った日 = e.target.value; refreshForm(); });
   document.getElementById('r-shop')?.addEventListener('input', (e) => { state.form.店 = e.target.value; });
-  document.getElementById('r-date').addEventListener('change', (e) => {
+  const onDate = (e) => {
     if (L.isDate(e.target.value)) Object.assign(state.form, { expiryMode: 'date', 期限: e.target.value, 期限の種類: '印字', preset: 'pick' });
     refreshForm();
-  });
+  };
+  document.getElementById('r-date').addEventListener('input', onDate);
+  document.getElementById('r-date').addEventListener('change', onDate);
 }
 
 /** フォームの一部だけを描き直す(入力中のフォーカスを保つため) */
@@ -379,6 +381,10 @@ function refreshForm() {
   document.querySelectorAll('[data-act="unit"]').forEach((b) => b.classList.toggle('on', b.dataset.v === f.数え方));
   document.querySelectorAll('[data-act="place"]').forEach((b) => b.classList.toggle('on', b.dataset.v === f.置き場所));
   document.querySelectorAll('[data-act="preset"]').forEach((b) => b.classList.toggle('on', b.dataset.v === f.preset));
+  const dateRow = document.getElementById('r-date-row');
+  dateRow.hidden = !(f.showDate || f.preset === 'pick' || f.preset === 'keep');
+  const dateInput = document.getElementById('r-date');
+  if (f.expiryMode === 'date' && dateInput.value !== f.期限) dateInput.value = f.期限;
   const hint = document.getElementById('r-exp-hint');
   hint.className = 'hint';
   if (f.expiryMode === 'date') {
@@ -406,9 +412,12 @@ function onFormAction(act, v) {
   }
   if (act === 'preset') {
     if (v === 'pick') {
+      // iPhone の Safari は隠れた日付欄ではカレンダーを開かないので、見える日付欄を出して押してもらう
+      f.showDate = true;
+      refreshForm();
       const d = document.getElementById('r-date');
-      d.value = f.expiryMode === 'date' ? f.期限 : t;
-      if (d.showPicker) { try { d.showPicker(); } catch { d.focus(); d.click(); } } else { d.focus(); d.click(); }
+      if (!d.value) d.value = f.expiryMode === 'date' ? f.期限 : '';
+      try { d.focus(); if (d.showPicker) d.showPicker(); } catch { /* 押してもらえば開く */ }
       return;
     }
     if (v === 'none') Object.assign(f, { expiryMode: 'none', 期限: '', 期限の種類: 'なし', preset: 'none' });
